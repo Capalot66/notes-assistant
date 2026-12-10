@@ -14,15 +14,22 @@ def extract_pages(file):
 
 
 def chunk_text(text, size=800, overlap=150):
-    """Cut text into pieces of about `size` characters that overlap a little."""
+    """Cut text into pieces of about 'size' characters, only at word boundaries."""
     chunks = []
     start = 0
     while start < len(text):
-        end = start + size
-        chunks.append(text[start:end])
+        end = min(start + size, len(text))
+        if end < len(text):
+            cut = text.rfind(" ", start, end)  # last space inside the window
+            if cut > start:
+                end = cut
+        chunks.append(text[start:end].strip())
         if end >= len(text):
             break
-        start = end - overlap
+        start = max(end - overlap, start + 1)
+        nxt = text.find(" ", start)  # begin the next chunk at the start of a word
+        if nxt != -1 and nxt < end:
+            start = nxt + 1
     return chunks
 
 

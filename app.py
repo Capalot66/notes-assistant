@@ -24,6 +24,7 @@ if uploaded:
 
         if question:
             for hit in search(st.session_state.collection, question):
-                st.write(f"Page {hit['page']}")
+                pages = ", ".join(str(p) for p in sorted(set(hit["pages"])))
+                st.write(f"Pages: {pages}")
                 st.write(hit["text"])
                 st.divider()

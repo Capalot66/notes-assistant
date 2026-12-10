@@ -1,4 +1,5 @@
 import chromadb
+import re
 from sentence_transformers import SentenceTransformer
 
 # Loads once, the first time this file is imported
@@ -26,12 +27,21 @@ def build_index(chunks):
     return collection
 
 
-def search(collection, question, n=3):
-    """Find the n chunks whose meaning is closest to the question."""
+def search(collection, question, n=3, fetch=12):
+    """Find the n best distinct chunks. Identical text is merged and its pages combined."""
     query_vector = model.encode([question]).tolist()
-    results = collection.query(query_embeddings=query_vector, n_results=n)
+    results = collection.query(
+        query_embeddings=query_vector,
+        n_results=min(fetch, collection.count()),
+    )
 
-    hits = []
+    merged = {}  # key -> hit, kept in best-match-first order
     for text, meta in zip(results["documents"][0], results["metadatas"][0]):
-        hits.append({"text": text, "page": meta["page"], "source": meta["source"]})
-    return hits
+        # Compares using letters only, so changing diagram numbers don't make a new result
+        key = re.sub(r"[^a-zA-Z]+", " ", text).strip().lower()
+        if key in merged:
+            merged[key]["pages"].append(meta["page"])
+        else:
+            merged[key] = {"text": text, "pages": [meta["page"]], "source": meta["source"]}
+
+    return list(merged.values())[:n]
