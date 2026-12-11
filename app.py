@@ -1,4 +1,5 @@
 import streamlit as st
+from answer import generate_answer
 from ingest import build_chunks
 from search import build_index, search
 
@@ -23,8 +24,16 @@ if uploaded:
         question = st.text_input("Ask about the notes:")
 
         if question:
-            for hit in search(st.session_state.collection, question):
-                pages = ", ".join(str(p) for p in sorted(set(hit["pages"])))
-                st.write(f"Pages: {pages}")
-                st.write(hit["text"])
-                st.divider()
+            hits = search(st.session_state.collection, question)
+
+            with st.spinner("Thinking..."):
+                answer = generate_answer(question, hits)
+
+            st.subheader("Answer")
+            st.write(answer)
+
+            with st.expander("Sources from your notes"):
+                for hit in hits:
+                    st.write(f"Pages: {hit['page']} (distance {hit['distance']:.2f})")
+                    st.write(hit["text"])
+                    st.divider()
