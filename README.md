@@ -23,7 +23,7 @@ The application follows a Retrieval-Augmented Generation (RAG) flow:
 4. **Embedding:** Each text chunk is converted into a numerical vector using a sentence-transformer model.
 5. **Indexing:** The vectors, text and associated metadata are added to a ChromaDB collection.
 6. **Retrieval:** When a student asks a question, the question is embedded and compared against the stored vectors to retrieve relevant passages.
-7. **Answer generation:** The retrieved passages and question are sent to a local language model through Ollama.
+7. **Answer generation:** The retrieved passages and question are sent to a local language model through Ollama(Ollama3.2:3b).
 8. **Results:** The generated answer and retrieved source passages are displayed in the interface.
 
 ## Technologies Used
